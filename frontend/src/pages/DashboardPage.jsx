@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import StatsCard from "../components/dashboard/StatsCard";
 import RecentPredictions from "../components/dashboard/RecentPredictions";
+import UserPredictionTrendChart from "../components/dashboard/UserPredictionTrendChart";
 import { predictionService } from "../services/predictionService";
 import Loading from "../components/common/Loading";
 import toast from "react-hot-toast";
@@ -115,10 +116,12 @@ const DashboardPage = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-3">
-          <RecentPredictions predictions={stats?.recentPredictions} />
-        </div>
+      <div className="grid grid-cols-1 gap-6">
+        <UserPredictionTrendChart />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6">
+        <RecentPredictions predictions={stats?.recentPredictions} />
       </div>
     </div>
   );

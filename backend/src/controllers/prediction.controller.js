@@ -168,13 +168,12 @@ exports.getStockInfo = async (req, res) => {
 exports.getPredictionHistory = async (req, res) => {
   try {
     const { symbol } = req.query;
-    const filter = {};
+    const filter = { predictedBy: req.user._id };
     if (symbol) filter.symbol = symbol.toUpperCase();
 
     const predictions = await Prediction.find(filter)
       .sort({ createdAt: -1 })
-      .limit(50)
-      .populate("predictedBy", "name email");
+      .limit(50);
 
     res.json(predictions);
   } catch (error) {
@@ -203,15 +202,15 @@ exports.getModelComparison = async (req, res) => {
 
 exports.getDashboardStats = async (req, res) => {
   try {
+    const userFilter = { predictedBy: req.user._id };
     const totalCompanies = await Company.countDocuments({ isActive: true });
     const metalCompanies = await Company.countDocuments({ isActive: true, category: "Metal" });
     const miningCompanies = await Company.countDocuments({ isActive: true, category: "Mining" });
-    const totalPredictions = await Prediction.countDocuments();
+    const totalPredictions = await Prediction.countDocuments(userFilter);
 
-    const recentPredictions = await Prediction.find()
+    const recentPredictions = await Prediction.find(userFilter)
       .sort({ createdAt: -1 })
-      .limit(10)
-      .populate("predictedBy", "name");
+      .limit(10);
 
     let bestModel = null;
     let evaluation = {

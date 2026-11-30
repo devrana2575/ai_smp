@@ -47,5 +47,6 @@ const predictionSchema = new mongoose.Schema(
 );
 
 predictionSchema.index({ symbol: 1, createdAt: -1 });
+predictionSchema.index({ predictedBy: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Prediction", predictionSchema);
