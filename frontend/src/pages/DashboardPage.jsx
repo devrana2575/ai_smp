@@ -32,7 +32,7 @@ const DashboardPage = () => {
     try {
       const data = await predictionService.getDashboard();
       setStats(data);
-    } catch (error) {
+    } catch {
       toast.error("Failed to load dashboard");
     } finally {
       setLoading(false);

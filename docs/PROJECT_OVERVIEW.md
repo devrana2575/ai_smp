@@ -183,8 +183,8 @@ C:\AI-SMP\
 
 ### Prerequisites
 
-- Node.js 18+
-- Python 3.11+
+- Node.js 20.19+ (or 22.13+/24+)
+- Python 3.9-3.12 (3.11 recommended; the pinned dependencies do not build on Python 3.13+)
 - MongoDB running on localhost:27017
 
 ### Start the AI Service
@@ -192,13 +192,21 @@ C:\AI-SMP\
 ```bash
 cd ai-service
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Mac/Linux
+
+# Windows (PowerShell)
+.\venv\Scripts\Activate.ps1
+# Windows (cmd)
+venv\Scripts\activate.bat
+# macOS/Linux
+source venv/bin/activate
+
 pip install -r requirements.txt
 python run.py
 ```
 
 ### Start the Backend
+
+Copy `backend/.env.example` to `backend/.env`, then start the service:
 
 ```bash
 cd backend
@@ -207,6 +215,8 @@ npm run dev
 ```
 
 ### Start the Frontend
+
+Copy `frontend/.env.example` to `frontend/.env.local` if you need to change the API URL (optional), then start the service:
 
 ```bash
 cd frontend
@@ -217,6 +227,8 @@ npm run dev
 Open http://localhost:5173 in your browser.
 
 ### Environment Variables
+
+The repository includes `.env.example` files for each service. Actual `.env` files are gitignored.
 
 **AI Service** (`ai-service/.env`):
 ```
@@ -229,10 +241,18 @@ DEBUG=True
 ```
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/ai-smp
-JWT_SECRET=your_secret_key
+JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRE=7d
 AI_SERVICE_URL=http://localhost:8000
+NODE_ENV=development
 ```
+
+**Frontend** (`frontend/.env.local`, optional):
+```
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+`VITE_API_BASE_URL` defaults to `http://localhost:5000/api` when unset.
 
 ---
 
@@ -306,7 +326,7 @@ Uses **Recharts** library for interactive visualizations:
 
 ### Company Management
 
-- 10 pre-seeded Indian Metal & Mining companies
+- 20 pre-seeded Indian Metal & Mining companies
 - Admin can add, update, or soft-delete companies
 - Companies searchable by name, category, or symbol
 
@@ -336,7 +356,7 @@ Uses **Recharts** library for interactive visualizations:
 | POST | `/api/companies` | Yes + Admin | Add new company |
 | PUT | `/api/companies/:id` | Yes + Admin | Update company |
 | DELETE | `/api/companies/:id` | Yes + Admin | Soft delete company |
-| POST | `/api/companies/seed` | Yes | Seed 10 default companies |
+| POST | `/api/companies/seed` | Yes | Seed 20 default companies |
 
 #### Prediction Routes (`/api/predictions`)
 
@@ -388,7 +408,7 @@ Uses **Recharts** library for interactive visualizations:
   symbol: String,        // Required, unique, uppercase (e.g., "HINDALCO.NS")
   name: String,          // Required, trimmed
   category: String,      // enum: ["Metal", "Mining"]
-  subCategory: String,   // enum: ["Steel", "Aluminium", "Iron Ore", "Coal", "Zinc", "Copper", "Nickel", "Silver", "Gold"]
+  subCategory: String,   // enum: ["Steel", "Aluminium", "Iron Ore", "Coal", "Zinc", "Copper", "Nickel", "Silver", "Gold", "Manganese"]
   exchange: String,      // enum: ["NSE", "BSE"], default: "NSE"
   isActive: Boolean,     // default: true (soft delete)
   addedBy: ObjectId,     // Ref: User
@@ -526,3 +546,13 @@ Dashboard loads
 | HINDZINC.NS | Hindustan Zinc | Metal | Zinc |
 | SAIL.NS | Steel Authority of India | Metal | Steel |
 | JINDALSTEL.NS | Jindal Steel & Power | Metal | Steel |
+| APLAPOLLO.NS | APL Apollo Tubes | Metal | Steel |
+| HINDCOPPER.NS | Hindustan Copper | Metal | Copper |
+| JSL.NS | Jindal Stainless | Metal | Steel |
+| JINDALSAW.NS | Jindal Saw | Metal | Steel |
+| RATNAMANI.NS | Ratnamani Metals & Tubes | Metal | Steel |
+| SHYAMMETL.NS | Shyam Metalics and Energy | Metal | Steel |
+| WELCORP.NS | Welspun Corp | Metal | Steel |
+| GPIL.NS | Godawari Power & Ispat | Metal | Steel |
+| MOIL.NS | MOIL Limited | Mining | Manganese |
+| GMDCLTD.NS | Gujarat Mineral Development Corporation | Mining | Coal |

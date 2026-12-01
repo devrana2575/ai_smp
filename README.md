@@ -1,223 +1,262 @@
-# AI-Based Stock Market Prediction
+# AI_SMP — AI Stock Market Prediction Platform
 
-A full-stack web application for predicting Metal & Mining stock prices using 5 Machine Learning models with an ensemble approach.
+AI_SMP is a full-stack application for Indian Metal & Mining equities. It
+combines JWT authentication, a company database, five machine-learning
+price-prediction models, an equal-weight ensemble, and a descriptive market
+regime indicator.
 
-## Tech Stack
+> **Important:** This is educational software, not investment advice. Model
+> outputs are estimates, not guaranteed future prices. Market data is fetched
+> from Yahoo Finance through `yfinance`; results depend on the data available at
+> run time. No live brokerage integration or real-money trading is implemented.
+
+---
+
+## What is in the platform?
+
+| Area | Capability |
+|------|------------|
+| Prediction app | JWT authentication, company management, five ML models, equal-weight ensemble, BUY/SELL/HOLD signals, dashboard and comparison views |
+| Market regime | Descriptive Bullish/Bearish/Neutral badge from the 50/200-session trend and 60-session momentum |
+| Reports | Saved prediction history and legacy model-evaluation summaries |
+| Quality | 48 Python tests, 5 Node tests, frontend build, ESLint, Ruff, dependency checks |
+
+---
+
+## Tech stack
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | React 18, Vite, TailwindCSS, Recharts |
-| Backend | Node.js, Express, MongoDB, Mongoose |
-| AI Service | Python, FastAPI, scikit-learn, XGBoost |
-| Database | MongoDB (local) |
-| Stock Data | Yahoo Finance (yfinance) |
+| Frontend | React 18, Vite 5, TailwindCSS 3, Recharts |
+| Backend | Node.js 20.19+, Express 4, MongoDB, Mongoose, JWT, `express-rate-limit` |
+| AI service | Python 3.9–3.12 (3.11 recommended), FastAPI, scikit-learn, XGBoost, pandas, NumPy, joblib |
+| Data | Yahoo Finance via `yfinance` |
 
-## Project Structure
+Python 3.13+ is not supported by the pinned scientific packages.
 
+---
+
+## Repository layout
+
+```text
+ai_smp/
+├── ai-service/                    # Python FastAPI: ML training and prediction
+│   ├── app/
+│   │   ├── models/                # Five ML model wrappers
+│   │   ├── routes/                # Prediction and market-data routes
+│   │   ├── schemas/               # Pydantic request/response models
+│   │   └── services/              # Data, features, prediction, market regime
+│   ├── saved_models/              # Production model artifacts
+│   ├── tests/                     # Pytest suite
+│   ├── requirements.txt
+│   └── requirements-dev.txt
+├── backend/                       # Express gateway and JSON API
+│   ├── src/controllers/           # Auth, company, prediction controllers
+│   ├── src/routes/                # /api routes
+│   ├── src/services/aiClient.js   # Timeout-aware AI-service client
+│   └── tests/                     # Node test runner tests
+├── frontend/                      # React + Vite UI
+│   └── src/pages/                 # Dashboard, companies, predictions, reports
+├── docs/                          # Architecture and methodology docs
+└── README.md
 ```
-AI-SMP/
-├── ai-service/        # Python FastAPI - ML Models & Predictions
-├── backend/           # Node.js Express - API & Auth
-└── frontend/          # React + Vite - User Interface
-```
 
-## ML Models
+See [`docs/`](docs/) for architecture, API, security, deployment, development,
+and ML methodology details.
 
-| # | Model | Library |
-|---|-------|---------|
-| 1 | Multiple Linear Regression | scikit-learn |
-| 2 | Decision Tree Regressor | scikit-learn |
-| 3 | Random Forest Regressor | scikit-learn |
-| 4 | Support Vector Regressor (SVR) | scikit-learn |
-| 5 | XGBoost Regressor | xgboost |
+---
 
-**Ensemble:** Average prediction from all 5 models
-
-**Features Used:** SMA (10,20,50), RSI (14), MACD, Bollinger Bands, Price Change, Volume Change, High-Low Range
-
-## Modules
-
-### 1. User & Authentication Module
-- Register / Login with JWT
-- Password hashing with bcrypt
-- Protected routes
-- Role-based access (admin/user)
-
-### 2. Company & Stock Management Module
-- 10 pre-seeded Metal & Mining companies
-- Categories: Metal (Steel, Aluminium, Zinc) / Mining (Coal, Iron Ore)
-- Search and filter by category
-- CRUD operations (admin only)
-
-### 3. Stock Data Collection & Preprocessing Module
-- Fetches OHLCV data from Yahoo Finance (yfinance)
-- Cleans data (removes NaN, duplicates, zero volume)
-- Feature engineering: 16 technical indicators
-- Train/test split (80/20)
-
-### 4. Machine Learning Prediction Module
-- Trains 5 models on historical data
-- Saves trained models as .pkl files
-- Predicts next-day closing price
-- Generates BUY/SELL/HOLD signal
-
-### 5. Algorithm Comparison & Evaluation Module
-- MAE, MSE, RMSE, R² Score, MAPE per model
-- Best model identification
-- Side-by-side comparison charts
-
-### 6. Dashboard & Reports Module
-- Overview stats (companies, predictions, accuracy)
-- Stock price charts
-- Prediction history
-- Model performance reports
-
-## Getting Started
+## Quick start
 
 ### Prerequisites
-- Python 3.9+
-- Node.js 18+
-- MongoDB (running on localhost:27017)
 
-### 1. AI Service (Terminal 1)
+- Python 3.9–3.12 (3.11 recommended)
+- Node.js 20.19+ (or 22.13+/24+)
+- MongoDB running on `localhost:27017`
+- Network access to Yahoo Finance for live data fetches
 
-```bash
+### 1. AI service (port 8000)
+
+```powershell
 cd ai-service
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate    # Linux/Mac
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Put the generated value in `ai-service/.env` as `SERVICE_AUTH_TOKEN`, then run:
+
+```powershell
 python run.py
+```
 
+On macOS/Linux use `source venv/bin/activate`. If PowerShell blocks activation:
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
 
-Runs on: `http://localhost:8000`
+The API fails closed if the service token is missing. Interactive docs are
+disabled unless `ENABLE_DOCS=true`; do not enable them publicly.
 
-### 2. Backend (Terminal 2)
+Optional development/test dependencies:
 
-```bash
+```powershell
+pip install -r requirements-dev.txt
+```
+
+### 2. Backend (port 5000)
+
+```powershell
 cd backend
+Copy-Item .env.example .env
 npm install
 npm run dev
 ```
 
-Runs on: `http://localhost:5000`
+Generate a strong JWT secret rather than using the placeholder:
 
-### 3. Frontend (Terminal 3)
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-```bash
+Set `AI_SERVICE_TOKEN` in `backend/.env` to the same value as the AI service's
+`SERVICE_AUTH_TOKEN`. The backend forwards it to the internal service.
+
+### 3. Frontend (port 5173)
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Runs on: `http://localhost:5173`
+Open <http://localhost:5173>. If the backend is not on port 5000, copy
+`frontend/.env.example` to `frontend/.env.local` and set `VITE_API_BASE_URL`
+(including the `/api` suffix).
 
-## API Endpoints
+---
 
-### AI Service (Port 8000)
+## Environment variables
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| GET | `/api/stock-data/{symbol}` | Fetch stock data |
-| GET | `/api/stock-data/{symbol}/info` | Stock info |
-| POST | `/api/train/{symbol}` | Train 5 models |
-| POST | `/api/predict/{symbol}` | Predict price |
-| GET | `/api/model-status/{symbol}` | Model status |
-| GET | `/api/evaluation/{symbol}` | Evaluation metrics |
+### `ai-service/.env`
 
-### Backend (Port 5000)
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/register` | No | Register |
-| POST | `/api/auth/login` | Yes | Login |
-| GET | `/api/auth/profile` | Yes | Profile |
-| GET | `/api/companies` | Yes | List companies |
-| POST | `/api/companies/seed` | Yes | Seed companies |
-| POST | `/api/predictions/train/:symbol` | Yes | Train models |
-| POST | `/api/predictions/predict/:symbol` | Yes | Predict |
-| GET | `/api/predictions/evaluation/:symbol` | Yes | Metrics |
-| GET | `/api/predictions/dashboard` | Yes | Dashboard stats |
-
-## Database Schema
-
-### User
-
-| Field | Type | Key |
-|-------|------|-----|
-| _id | ObjectId | Primary Key |
-| name | String | - |
-| email | String | Unique |
-| password | String | - |
-| role | String (enum: user, admin) | - |
-| createdAt | Date | Auto |
-| updatedAt | Date | Auto |
-
-### Company
-
-| Field | Type | Key |
-|-------|------|-----|
-| _id | ObjectId | Primary Key |
-| symbol | String | Unique |
-| name | String | - |
-| category | String (enum: Metal, Mining) | - |
-| subCategory | String (enum: Steel, Aluminium, Iron Ore, Coal, Zinc, Copper, Nickel, Silver, Gold) | - |
-| exchange | String (enum: NSE, BSE) | - |
-| isActive | Boolean | - |
-| addedBy | ObjectId (ref: User) | Foreign Key |
-| createdAt | Date | Auto |
-| updatedAt | Date | Auto |
-
-### Prediction
-
-| Field | Type | Key |
-|-------|------|-----|
-| _id | ObjectId | Primary Key |
-| symbol | String | Index |
-| companyName | String | - |
-| currentPrice | Number | - |
-| predictedPrice | Number | - |
-| signal | String (enum: BUY, SELL, HOLD) | - |
-| models | Map\<String, Object\> (prediction, mae, mse, rmse, r2_score, mape) | - |
-| ensemblePrediction | Number | - |
-| predictedBy | ObjectId (ref: User) | Foreign Key |
-| createdAt | Date | Compound Index (symbol, -createdAt) |
-| updatedAt | Date | Auto |
-
-## Pre-Seeded Companies
-
-| Symbol | Name | Category | Sub-Category |
-|--------|------|----------|--------------|
-| HINDALCO.NS | Hindalco Industries | Metal | Aluminium |
-| TATASTEEL.NS | Tata Steel | Metal | Steel |
-| VEDL.NS | Vedanta Limited | Metal | Zinc |
-| COALINDIA.NS | Coal India | Mining | Coal |
-| NMDC.NS | NMDC Limited | Mining | Iron Ore |
-| JSWSTEEL.NS | JSW Steel | Metal | Steel |
-| NATIONALUM.NS | NALCO | Metal | Aluminium |
-| HINDZINC.NS | Hindustan Zinc | Metal | Zinc |
-| SAIL.NS | Steel Authority of India | Metal | Steel |
-| JINDALSTEL.NS | Jindal Steel & Power | Metal | Steel |
-
-## Environment Variables
-
-### ai-service/.env
-```
-HOST=0.0.0.0
+```dotenv
+ENVIRONMENT=development
+HOST=127.0.0.1
 PORT=8000
-DEBUG=True
+DEBUG=false
+ENABLE_DOCS=false
+SERVICE_AUTH_TOKEN=<generated-service-token>
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:8080
 ```
 
-### backend/.env
-```
+`SERVICE_AUTH_TOKEN` is required for API requests; the service fails closed if
+it is absent. Production startup also rejects `DEBUG=true`, wildcard CORS,
+malformed origins, and tokens shorter than 32 characters.
+
+### `backend/.env`
+
+```dotenv
+NODE_ENV=development
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/ai-smp
-JWT_SECRET=ai-smp-secret-key-2026
+JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRE=7d
 AI_SERVICE_URL=http://localhost:8000
-NODE_ENV=development
+AI_SERVICE_TOKEN=<same value as SERVICE_AUTH_TOKEN>
+AI_SERVICE_TIMEOUT_MS=180000
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
+
+Backend startup validation rejects missing/placeholder/weak secrets, missing
+MongoDB configuration, wildcard production CORS, malformed origins, and invalid
+timeouts without printing secret values.
+
+### `frontend/.env.local` (optional)
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+---
+
+## Testing and quality checks
+
+From `ai-service/`:
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+ruff check .
+.\venv\Scripts\python.exe -m compileall -q app tests
+```
+
+Current result: **48 Python tests passed**; Ruff and compileall pass. A small
+number of httpx/TestClient deprecation warnings remain.
+
+From `backend/`:
+
+```powershell
+npm test
+npm run lint
+```
+
+Current result: **5 Node tests passed**; ESLint passes.
+
+From `frontend/`:
+
+```powershell
+npm run lint
+npm run build
+```
+
+Run these after frontend changes; a chunk-size warning is expected for the
+single-page bundle and is not a build failure.
+
+CI is defined in `.github/workflows/ci.yml`. It runs the Python, backend, and
+frontend checks above on pushes and pull requests. Do not mark a workflow
+successful unless these commands actually pass.
+
+Do not run `npm audit fix --force` without reviewing breaking changes and
+re-running the full test/build suite.
+
+---
+
+## Security notes
+
+- The FastAPI service is internal-only. Every `/api/*` route requires a shared
+  `X-Internal-Service-Token`; only `/health` is public. If the token is not
+  configured, protected routes fail closed with HTTP 503. Express forwards the
+  token server-side from `AI_SERVICE_TOKEN`.
+- Express remains the browser authentication/authorization boundary. Company
+  management requires an authenticated admin user, while prediction and report
+  views require authentication. Rate limits are configurable through the API
+  rate-limit environment variables.
+- Production startup validation rejects debug mode, weak/missing secrets,
+  wildcard CORS, malformed origins, and invalid timeouts without echoing secret
+  values. `DEBUG` defaults to false; interactive FastAPI docs are opt-in.
+- Symbols, pagination, numeric ranges, and request bodies are validated before
+  they reach the AI service.
+- AI-service HTTP calls have a configurable timeout (`AI_SERVICE_TIMEOUT_MS`,
+  default 180 seconds). Do not expose the AI service publicly.
+- Never commit `.env` files, JWTs, service tokens, or model artifacts. The
+  repository's `.gitignore` covers environment files and common build output.
+
+See [docs/SECURITY.md](docs/SECURITY.md) and
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for details and residual risks.
+
+---
+
+## Limitations
+
+- The models use a small set of technical indicators and a single historical
+  path; they do not model fundamentals, news, regime changes, or market impact.
+- Live `yfinance` results can change as new sessions arrive and as Yahoo revises
+  history.
+- MongoDB is required for authentication, company management, and prediction
+  history.
+- No result in this repository should be presented as a guarantee of profit.
+
+---
 
 ## License
 
