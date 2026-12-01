@@ -3,11 +3,11 @@ const Prediction = require("../models/Prediction");
 const Company = require("../models/Company");
 
 const VALID_ALGORITHMS = [
-  "linear_regression",
-  "decision_tree",
+  "hist_gradient_boosting",
   "random_forest",
-  "svr",
+  "extra_trees",
   "xgboost",
+  "catboost",
 ];
 
 const calculateSignal = (currentPrice, predictedPrice) => {

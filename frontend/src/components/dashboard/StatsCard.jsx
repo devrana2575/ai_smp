@@ -1,22 +1,44 @@
-const StatsCard = ({ title, value, icon, color = "blue", subtitle }) => {
-  const colorClasses = {
-    blue: "from-blue-500 to-blue-600",
-    green: "from-green-500 to-green-600",
-    orange: "from-orange-500 to-orange-600",
-    purple: "from-purple-500 to-purple-600",
-    red: "from-red-500 to-red-600",
-    cyan: "from-cyan-500 to-cyan-600",
+const StatsCard = ({ title, value, icon, color = "blue", subtitle, badge }) => {
+  const iconStyles = {
+    blue: "bg-blue-50 text-blue-600 border-blue-100",
+    green: "bg-emerald-50 text-emerald-600 border-emerald-100",
+    purple: "bg-purple-50 text-purple-600 border-purple-100",
+    cyan: "bg-cyan-50 text-cyan-600 border-cyan-100",
+    orange: "bg-amber-50 text-amber-600 border-amber-100",
+    red: "bg-red-50 text-red-600 border-red-100",
   };
 
+  const subtitleStyles = {
+    blue: "text-slate-500",
+    green: "text-emerald-600 font-medium",
+    purple: "text-purple-600 font-medium",
+    cyan: "text-emerald-600 font-medium",
+    orange: "text-amber-600 font-medium",
+    red: "text-red-600 font-medium",
+  };
+
+  const isLongValue = String(value).length > 10;
+
   return (
-    <div className={`bg-gradient-to-br ${colorClasses[color]} rounded-xl shadow-lg p-6 text-white`}>
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium opacity-90">{title}</p>
-          <p className="text-3xl font-bold mt-2">{value}</p>
-          {subtitle && <p className="text-xs opacity-75 mt-1">{subtitle}</p>}
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-slate-500">{title}</p>
+          <div className="flex items-baseline gap-2 mt-1.5">
+            <p className={`${isLongValue ? "text-xl" : "text-2xl"} font-bold text-slate-900 leading-tight`}>
+              {value}
+            </p>
+            {badge && (
+              <span className="text-xs font-semibold text-emerald-600">{badge}</span>
+            )}
+          </div>
+          {subtitle && (
+            <p className={`text-xs mt-1.5 truncate ${subtitleStyles[color] || "text-slate-500"}`}>
+              {subtitle}
+            </p>
+          )}
         </div>
-        <div className="bg-white/20 p-3 rounded-lg">
+        <div className={`p-2.5 rounded-xl border shrink-0 ${iconStyles[color] || iconStyles.blue}`}>
           {icon}
         </div>
       </div>

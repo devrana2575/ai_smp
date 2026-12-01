@@ -125,18 +125,20 @@ class TestPredictionInference:
         df = stock_data_factory(90)
         expected_vector = latest_feature_vector(df)
 
+        latest_close = float(df["Close"].iloc[-1])
+
         class RecordingModel:
             def __init__(self):
                 self.received = None
 
             def predict(self, X):
                 self.received = np.array(X, copy=True)
-                return np.array([210.0])
+                return np.array([0.05])
 
         recorder = RecordingModel()
 
         def fake_load_model(symbol, model_name):
-            return recorder if model_name == "linear_regression" else None
+            return recorder if model_name == "hist_gradient_boosting" else None
 
         monkeypatch.setattr(
             prediction_service_module.data_service,
@@ -150,42 +152,34 @@ class TestPredictionInference:
         )
 
         result = prediction_service.predict("TEST.NS")
+        expected_price = round(latest_close * 1.05, 2)
 
         assert recorder.received is not None
         assert recorder.received.shape == (1, len(expected_vector))
         np.testing.assert_allclose(recorder.received[0], expected_vector)
-        assert result["current_price"] == round(float(df["Close"].iloc[-1]), 2)
-        assert result["models"]["linear_regression"]["prediction"] == 210.0
-        assert result["predicted_price"] == 210.0
+        assert result["current_price"] == round(latest_close, 2)
+        assert result["models"]["hist_gradient_boosting"]["prediction"] == expected_price
+        assert result["predicted_price"] == expected_price
 
-    def test_predict_uses_saved_scaler_for_svr(
+    def test_predict_supports_catboost_model(
         self, stock_data_factory, monkeypatch
     ):
         df = stock_data_factory(120)
-        feature_cols = feature_engineering.get_feature_columns()
-        training = feature_engineering.transform(df)
-        scaler = StandardScaler().fit(
-            training[feature_cols].to_numpy(dtype=float)
-        )
-
         expected_vector = latest_feature_vector(df).reshape(1, -1)
-        expected_scaled = scaler.transform(expected_vector)
+        latest_close = float(df["Close"].iloc[-1])
 
-        class RecordingSvrEstimator:
+        class RecordingCatBoostEstimator:
             def __init__(self):
                 self.received = None
 
             def predict(self, X):
                 self.received = np.array(X, copy=True)
-                return np.array([321.0])
+                return np.array([0.05])
 
-        estimator = RecordingSvrEstimator()
+        estimator = RecordingCatBoostEstimator()
 
         def fake_load_model(symbol, model_name):
-            return estimator if model_name == "svr" else None
-
-        def fake_load_scaler(symbol, model_name):
-            return scaler if model_name == "svr" else None
+            return estimator if model_name == "catboost" else None
 
         monkeypatch.setattr(
             prediction_service_module.data_service,
@@ -197,19 +191,14 @@ class TestPredictionInference:
             "load_model",
             fake_load_model,
         )
-        monkeypatch.setattr(
-            prediction_service_module.model_manager,
-            "load_scaler",
-            fake_load_scaler,
-        )
 
         result = prediction_service.predict("TEST.NS")
+        expected_price = round(latest_close * 1.05, 2)
 
         assert estimator.received is not None
-        np.testing.assert_allclose(estimator.received, expected_scaled)
-        assert not np.allclose(estimator.received, expected_vector)
-        assert result["models"]["svr"]["prediction"] == 321.0
-        assert result["predicted_price"] == 321.0
+        np.testing.assert_allclose(estimator.received, expected_vector)
+        assert result["models"]["catboost"]["prediction"] == expected_price
+        assert result["predicted_price"] == expected_price
 
     def test_predict_does_not_fabricate_price_without_trained_models(
         self, stock_data_factory, monkeypatch
@@ -239,42 +228,6 @@ class TestPredictionInference:
                 "prediction": None,
                 "error": "Model not trained",
             }
-
-    def test_predict_marks_svr_unavailable_when_scaler_is_missing(
-        self, stock_data_factory, monkeypatch
-    ):
-        df = stock_data_factory(90)
-
-        class DummyEstimator:
-            def predict(self, X):
-                return np.array([999.0])
-
-        monkeypatch.setattr(
-            prediction_service_module.data_service,
-            "fetch_stock_data",
-            lambda symbol, period: df.copy(),
-        )
-        monkeypatch.setattr(
-            prediction_service_module.model_manager,
-            "load_model",
-            lambda symbol, model_name: (
-                DummyEstimator() if model_name == "svr" else None
-            ),
-        )
-        monkeypatch.setattr(
-            prediction_service_module.model_manager,
-            "load_scaler",
-            lambda symbol, model_name: None,
-        )
-
-        result = prediction_service.predict("TEST.NS")
-
-        assert result["models"]["svr"] == {
-            "prediction": None,
-            "error": "Model scaler not found",
-        }
-        assert result["predicted_price"] is None
-        assert result["signal"] == "N/A"
 
     @pytest.mark.parametrize(
         "symbol",

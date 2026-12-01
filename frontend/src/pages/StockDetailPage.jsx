@@ -5,11 +5,11 @@ import { predictionService } from "../services/predictionService";
 import toast from "react-hot-toast";
 
 const MODEL_LABELS = {
-  linear_regression: "Linear Regression",
-  decision_tree: "Decision Tree",
+  hist_gradient_boosting: "HistGradientBoosting",
   random_forest: "Random Forest",
-  svr: "Support Vector Regressor",
+  extra_trees: "Extra Trees",
   xgboost: "XGBoost",
+  catboost: "CatBoost",
 };
 
 const StockDetailPage = () => {

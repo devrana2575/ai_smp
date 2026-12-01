@@ -66,10 +66,7 @@ const ComparisonPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800">Algorithm Comparison</h2>
-        <p className="text-sm text-gray-500">Compare performance of all 5 ML models</p>
-      </div>
+      <p className="text-sm text-gray-500">Compare performance of all 5 ML models</p>
 
       <div className="bg-white rounded-xl shadow-md p-6">
         <div className="flex flex-col md:flex-row gap-4 items-end">

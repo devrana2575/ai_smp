@@ -5,31 +5,31 @@ import numpy as np
 from app.services.data_service import data_service, validate_symbol
 from app.services.feature_engineering import feature_engineering
 from app.services.model_manager import model_manager
-from app.models.linear_regression import LinearRegressionModel
-from app.models.decision_tree import DecisionTreeModel
+from app.models.hist_gradient_boosting_model import HistGradientBoostingModel
 from app.models.random_forest import RandomForestModel
-from app.models.svr_model import SVRModel
+from app.models.extra_trees_model import ExtraTreesModel
 from app.models.xgboost_model import XGBoostModel
+from app.models.catboost_model import CatBoostModel
 from app.config import settings
 
 
 MODEL_LABELS = {
-    "linear_regression": "Linear Regression",
-    "decision_tree": "Decision Tree",
+    "hist_gradient_boosting": "HistGradientBoosting",
     "random_forest": "Random Forest",
-    "svr": "Support Vector Regressor (SVR)",
+    "extra_trees": "Extra Trees",
     "xgboost": "XGBoost",
+    "catboost": "CatBoost",
 }
 
 
 class PredictionService:
     def __init__(self):
         self.models = {
-            "linear_regression": LinearRegressionModel,
-            "decision_tree": DecisionTreeModel,
+            "hist_gradient_boosting": HistGradientBoostingModel,
             "random_forest": RandomForestModel,
-            "svr": SVRModel,
+            "extra_trees": ExtraTreesModel,
             "xgboost": XGBoostModel,
+            "catboost": CatBoostModel,
         }
 
     def _prepare_data(self, symbol: str, period: str = None):
@@ -335,6 +335,8 @@ class PredictionService:
 
         evaluation = {}
         for name, data in models.items():
+            if name not in self.models:
+                continue
             metrics = data.get("metrics") if isinstance(data, dict) else None
             if not isinstance(metrics, dict) or metrics.get("r2_score") is None:
                 continue
@@ -402,6 +404,8 @@ class PredictionService:
 
         for result in evaluations:
             for name, metrics in result["evaluation"].items():
+                if name not in self.models:
+                    continue
                 r2_score = metrics.get("r2_score")
                 if r2_score is None:
                     continue

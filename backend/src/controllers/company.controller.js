@@ -115,6 +115,14 @@ exports.seedCompanies = async (req, res) => {
       { symbol: "GPIL.NS", name: "Godawari Power & Ispat", category: "Metal", subCategory: "Steel" },
       { symbol: "MOIL.NS", name: "MOIL Limited", category: "Mining", subCategory: "Manganese" },
       { symbol: "GMDCLTD.NS", name: "Gujarat Mineral Development Corporation", category: "Mining", subCategory: "Coal" },
+      { symbol: "NLCINDIA.NS", name: "NLC India Limited", category: "Mining", subCategory: "Coal" },
+      { symbol: "KIOCL.NS", name: "KIOCL Limited", category: "Mining", subCategory: "Iron Ore" },
+      { symbol: "LLOYDSME.NS", name: "Lloyds Metals and Energy", category: "Mining", subCategory: "Iron Ore" },
+      { symbol: "SANDUMA.NS", name: "Sandur Manganese & Iron Ores", category: "Mining", subCategory: "Manganese" },
+      { symbol: "ORISSAMINE.NS", name: "Orissa Minerals Development Company", category: "Mining", subCategory: "Iron Ore" },
+      { symbol: "ASHAPURMIN.NS", name: "Ashapura Minechem", category: "Mining", subCategory: "Aluminium" },
+      { symbol: "20MICRONS.NS", name: "20 Microns Limited", category: "Mining", subCategory: "Aluminium" },
+      { symbol: "IMFA.NS", name: "Indian Metals and Ferro Alloys", category: "Mining", subCategory: "Coal" },
     ];
 
     let created = 0;

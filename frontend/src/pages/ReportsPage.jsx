@@ -81,10 +81,7 @@ const ReportsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800">Reports</h2>
-        <p className="text-sm text-gray-500">View prediction history and model performance reports</p>
-      </div>
+      <p className="text-sm text-gray-500">View prediction history and model performance reports</p>
 
       <div className="bg-white rounded-xl shadow-md p-6">
         <div className="flex flex-col md:flex-row gap-4 items-end">

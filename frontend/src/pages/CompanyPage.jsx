@@ -1,17 +1,23 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { companyService } from "../services/companyService";
 import StockDataPanel from "../components/stock/StockDataPanel";
 import Loading from "../components/common/Loading";
 import toast from "react-hot-toast";
 
 const CompanyPage = () => {
+  const [searchParams] = useSearchParams();
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
   const [selectedCompany, setSelectedCompany] = useState(null);
+
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q !== null) setSearchTerm(q);
+  }, [searchParams]);
 
   useEffect(() => {
     loadCompanies();
@@ -51,12 +57,9 @@ const CompanyPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">Company & Data</h2>
-          <p className="text-sm text-gray-500">
-            Select a Metal & Mining company to view its historical stock data
-          </p>
-        </div>
+        <p className="text-sm text-gray-500">
+          Select a Metal & Mining company to view its historical stock data
+        </p>
         <button onClick={handleSeed} className="btn-secondary text-sm self-start sm:self-auto">
           Seed Default Companies
         </button>

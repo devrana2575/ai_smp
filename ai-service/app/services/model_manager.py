@@ -45,7 +45,13 @@ class ModelManager:
         return os.path.exists(model_path)
 
     def get_all_models_status(self, symbol: str) -> dict:
-        model_names = ["linear_regression", "decision_tree", "random_forest", "svr", "xgboost"]
+        model_names = [
+            "hist_gradient_boosting",
+            "random_forest",
+            "extra_trees",
+            "xgboost",
+            "catboost",
+        ]
         return {name: self.is_trained(symbol, name) for name in model_names}
 
     def delete_model(self, symbol: str, model_name: str):

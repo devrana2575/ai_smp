@@ -10,11 +10,11 @@ import toast from "react-hot-toast";
 
 const ALGORITHM_OPTIONS = [
   { value: "ensemble", label: "Ensemble (All 5 Models)" },
-  { value: "linear_regression", label: "Linear Regression" },
-  { value: "decision_tree", label: "Decision Tree" },
+  { value: "hist_gradient_boosting", label: "HistGradientBoosting" },
   { value: "random_forest", label: "Random Forest" },
-  { value: "svr", label: "Support Vector Regressor (SVR)" },
+  { value: "extra_trees", label: "Extra Trees" },
   { value: "xgboost", label: "XGBoost" },
+  { value: "catboost", label: "CatBoost" },
 ];
 
 const MODEL_LABELS = Object.fromEntries(
@@ -177,12 +177,9 @@ const PredictionPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">Prediction</h2>
-          <p className="text-sm text-gray-500">
-            Select a company and generate a next-day price prediction using the existing ML models
-          </p>
-        </div>
+        <p className="text-sm text-gray-500">
+          Select a company and generate a next-day price prediction using the existing ML models
+        </p>
         {prediction && (
           <button type="button" onClick={resetPrediction} className="btn-secondary text-sm self-start sm:self-auto">
             New Prediction

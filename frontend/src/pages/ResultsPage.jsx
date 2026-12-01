@@ -7,11 +7,11 @@ import toast from "react-hot-toast";
 
 const ALGORITHM_LABELS = {
   ensemble: "Ensemble (All 5 Models)",
-  linear_regression: "Linear Regression",
-  decision_tree: "Decision Tree",
+  hist_gradient_boosting: "HistGradientBoosting",
   random_forest: "Random Forest",
-  svr: "Support Vector Regressor (SVR)",
+  extra_trees: "Extra Trees",
   xgboost: "XGBoost",
+  catboost: "CatBoost",
 };
 
 const formatMoney = (value) =>
@@ -73,12 +73,9 @@ const ResultsPage = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">Results</h2>
-          <p className="text-sm text-gray-500">
-            Review previously generated predictions and inspect their details
-          </p>
-        </div>
+        <p className="text-sm text-gray-500">
+          Review previously generated predictions and inspect their details
+        </p>
         <button
           type="button"
           onClick={loadHistory}
