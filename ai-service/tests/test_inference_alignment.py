@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-from sklearn.preprocessing import StandardScaler
 
 import app.services.prediction_service as prediction_service_module
 from app.services.feature_engineering import feature_engineering
